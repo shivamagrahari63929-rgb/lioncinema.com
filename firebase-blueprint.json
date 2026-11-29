@@ -1,0 +1,440 @@
+{
+  "entities": {
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Grants administrator privileges to a verified user UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "grantedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Basic user profile without sensitive PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "status", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated private user PII and security preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "totpEnabled": { "type": "boolean" },
+        "consentAnalytics": { "type": "boolean" },
+        "consentAds": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "totpEnabled", "consentAnalytics", "consentAds", "updatedAt"]
+    },
+    "WatchlistItem": {
+      "title": "WatchlistItem",
+      "description": "User watchlist and favorite title entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mediaId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mediaType": { "type": "string", "enum": ["movie", "series"] },
+        "isFavorite": { "type": "boolean" },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "mediaId", "mediaType", "isFavorite", "addedAt"]
+    },
+    "WatchHistoryItem": {
+      "title": "WatchHistoryItem",
+      "description": "Playback resume state and history entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mediaId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mediaType": { "type": "string", "enum": ["movie", "series"] },
+        "episodeId": { "type": "string", "maxLength": 128 },
+        "progressSeconds": { "type": "number" },
+        "durationSeconds": { "type": "number" },
+        "completed": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "mediaId", "mediaType", "progressSeconds", "durationSeconds", "completed", "updatedAt"]
+    },
+    "Movie": {
+      "title": "Movie",
+      "description": "Authorized movie record with streaming, download, copyright, and SEO metadata.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 1, "maxLength": 140, "pattern": "^[a-z0-9\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "shortDescription": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "fullDescription": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "posterUrl": { "type": "string", "maxLength": 1000 },
+        "backdropUrl": { "type": "string", "maxLength": 1000 },
+        "releaseYear": { "type": "integer" },
+        "durationMinutes": { "type": "integer" },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "genres": { "type": "array" },
+        "languages": { "type": "array" },
+        "director": { "type": "string", "maxLength": 150 },
+        "cast": { "type": "array" },
+        "trailerUrl": { "type": "string", "maxLength": 1000 },
+        "imdbId": { "type": "string", "maxLength": 32 },
+        "verifiedRating": { "type": "number" },
+        "certification": { "type": "string", "maxLength": 24 },
+        "videoSourceKey": { "type": "string", "maxLength": 500 },
+        "hlsStreamUrl": { "type": "string", "maxLength": 1000 },
+        "streamingAvailable": { "type": "boolean" },
+        "downloadAvailable": { "type": "boolean" },
+        "downloadRenditions": { "type": "array" },
+        "subtitles": { "type": "array" },
+        "copyrightOwner": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "licenseStatus": { "type": "string", "enum": ["licensed", "public_domain", "original", "expired", "disputed"] },
+        "licenseStartDate": { "type": "string", "maxLength": 32 },
+        "licenseExpirationDate": { "type": "string", "maxLength": 32 },
+        "publicationStatus": { "type": "string", "enum": ["draft", "scheduled", "published", "unpublished", "archived"] },
+        "featured": { "type": "boolean" },
+        "trending": { "type": "boolean" },
+        "isDemo": { "type": "boolean" },
+        "seoTitle": { "type": "string", "maxLength": 160 },
+        "seoDescription": { "type": "string", "maxLength": 320 },
+        "viewCount": { "type": "integer" },
+        "downloadCount": { "type": "integer" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "slug",
+        "title",
+        "shortDescription",
+        "fullDescription",
+        "releaseYear",
+        "durationMinutes",
+        "category",
+        "genres",
+        "languages",
+        "streamingAvailable",
+        "downloadAvailable",
+        "copyrightOwner",
+        "licenseStatus",
+        "publicationStatus",
+        "featured",
+        "trending",
+        "viewCount",
+        "downloadCount",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Series": {
+      "title": "Series",
+      "description": "Web series master record.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 1, "maxLength": 140, "pattern": "^[a-z0-9\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "posterUrl": { "type": "string", "maxLength": 1000 },
+        "backdropUrl": { "type": "string", "maxLength": 1000 },
+        "releaseYear": { "type": "integer" },
+        "seasonsCount": { "type": "integer" },
+        "genres": { "type": "array" },
+        "languages": { "type": "array" },
+        "copyrightOwner": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "licenseStatus": { "type": "string", "enum": ["licensed", "public_domain", "original", "expired", "disputed"] },
+        "publicationStatus": { "type": "string", "enum": ["draft", "scheduled", "published", "unpublished", "archived"] },
+        "featured": { "type": "boolean" },
+        "isDemo": { "type": "boolean" },
+        "viewCount": { "type": "integer" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "slug",
+        "title",
+        "description",
+        "releaseYear",
+        "seasonsCount",
+        "genres",
+        "languages",
+        "copyrightOwner",
+        "licenseStatus",
+        "publicationStatus",
+        "featured",
+        "viewCount",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Episode": {
+      "title": "Episode",
+      "description": "Web series episode belonging to a series.",
+      "type": "object",
+      "properties": {
+        "seriesId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "seasonNumber": { "type": "integer" },
+        "episodeNumber": { "type": "integer" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "durationMinutes": { "type": "integer" },
+        "thumbnailUrl": { "type": "string", "maxLength": 1000 },
+        "videoSourceKey": { "type": "string", "maxLength": 500 },
+        "hlsStreamUrl": { "type": "string", "maxLength": 1000 },
+        "subtitles": { "type": "array" },
+        "publicationStatus": { "type": "string", "enum": ["draft", "scheduled", "published", "unpublished", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["seriesId", "seasonNumber", "episodeNumber", "title", "durationMinutes", "publicationStatus", "createdAt", "updatedAt"]
+    },
+    "TaxonomyItem": {
+      "title": "TaxonomyItem",
+      "description": "Category, genre, or language classification item.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "^[a-z0-9\\-]+$" },
+        "description": { "type": "string", "maxLength": 300 },
+        "sortOrder": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "sortOrder", "active", "createdAt"]
+    },
+    "Advertisement": {
+      "title": "Advertisement",
+      "description": "Multi-placement advertisement campaign unit supporting direct advertisers and Google AdSense.",
+      "type": "object",
+      "properties": {
+        "adSource": { "type": "string", "enum": ["direct", "adsense"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "advertiserName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "placement": {
+          "type": "string",
+          "enum": [
+            "header_banner",
+            "below_navigation",
+            "hero_section",
+            "between_rows",
+            "sidebar",
+            "movie_detail",
+            "above_player",
+            "below_player",
+            "footer",
+            "mobile_banner",
+            "in_content"
+          ]
+        },
+        "format": { "type": "string", "enum": ["image_banner", "html5_creative", "ad_tag", "adsense", "ad_manager", "direct"] },
+        "destinationUrl": { "type": "string", "maxLength": 1000 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "htmlContent": { "type": "string", "maxLength": 4000 },
+        "dimensions": { "type": "string", "maxLength": 40 },
+        "adsensePublisherId": { "type": "string", "maxLength": 64, "pattern": "^ca-pub-[0-9]{10,20}$" },
+        "adsenseSlotId": { "type": "string", "maxLength": 64, "pattern": "^[0-9]{6,20}$" },
+        "adsenseFormat": { "type": "string", "enum": ["auto", "rectangle", "horizontal", "vertical"] },
+        "responsive": { "type": "boolean" },
+        "deviceTarget": { "type": "string", "enum": ["all", "desktop", "mobile"] },
+        "displayFrequency": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "startDate": { "type": "string", "maxLength": 32 },
+        "endDate": { "type": "string", "maxLength": 32 },
+        "impressions": { "type": "integer" },
+        "clicks": { "type": "integer" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "advertiserName", "placement", "format", "deviceTarget", "active", "impressions", "clicks", "createdBy", "createdAt", "updatedAt"]
+    },
+    "AdEvent": {
+      "title": "AdEvent",
+      "description": "Recorded ad impression or click event.",
+      "type": "object",
+      "properties": {
+        "adId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventType": { "type": "string", "enum": ["impression", "click"] },
+        "placement": { "type": "string", "maxLength": 64 },
+        "deviceType": { "type": "string", "enum": ["desktop", "mobile", "tablet"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adId", "eventType", "placement", "deviceType", "createdAt"]
+    },
+    "DownloadLog": {
+      "title": "DownloadLog",
+      "description": "Authorized download audit record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "mediaId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quality": { "type": "string", "enum": ["480p", "720p", "1080p"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["mediaId", "quality", "createdAt"]
+    },
+    "UploadJob": {
+      "title": "UploadJob",
+      "description": "Multipart video upload and processing job.",
+      "type": "object",
+      "properties": {
+        "adminUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "fileSize": { "type": "integer" },
+        "mimeType": { "type": "string", "maxLength": 100 },
+        "sha256": { "type": "string", "maxLength": 128 },
+        "storageKey": { "type": "string", "maxLength": 500 },
+        "storageProvider": { "type": "string", "enum": ["r2", "s3", "local_vault"] },
+        "status": { "type": "string", "enum": ["uploading", "paused", "processing", "ready", "failed", "cancelled"] },
+        "progressPercent": { "type": "number" },
+        "movieId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminUid", "fileName", "fileSize", "mimeType", "storageKey", "storageProvider", "status", "progressPercent", "createdAt", "updatedAt"]
+    },
+    "TakedownRequest": {
+      "title": "TakedownRequest",
+      "description": "Copyright DMCA takedown request or contact inquiry.",
+      "type": "object",
+      "properties": {
+        "requestType": { "type": "string", "enum": ["dmca", "contact", "grievance"] },
+        "claimantName": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "claimantEmail": { "type": "string", "format": "email", "maxLength": 254 },
+        "targetMediaId": { "type": "string", "maxLength": 128 },
+        "targetTitle": { "type": "string", "maxLength": 200 },
+        "details": { "type": "string", "minLength": 10, "maxLength": 4000 },
+        "status": { "type": "string", "enum": ["pending", "reviewing", "resolved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestType", "claimantName", "claimantEmail", "details", "status", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Security and admin audit trail entry.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 254 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "resourceType": { "type": "string", "maxLength": 80 },
+        "resourceId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "action", "resourceType", "createdAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Public website, SEO, AdSense, and consent settings.",
+      "type": "object",
+      "properties": {
+        "siteName": { "type": "string", "maxLength": 80 },
+        "tagline": { "type": "string", "maxLength": 160 },
+        "seoTitle": { "type": "string", "maxLength": 160 },
+        "seoDescription": { "type": "string", "maxLength": 320 },
+        "adsEnabled": { "type": "boolean" },
+        "adsenseEnabled": { "type": "boolean" },
+        "adsenseAutoAdsEnabled": { "type": "boolean" },
+        "adsensePublisherVerificationStatus": {
+          "type": "string",
+          "enum": ["unconfigured", "pending_verification", "configured"]
+        },
+        "adsenseDefaultPublisherId": { "type": "string", "maxLength": 64, "pattern": "^ca-pub-[0-9]{10,20}$" },
+        "adsenseClientId": { "type": "string", "maxLength": 64, "pattern": "^ca-pub-[0-9]{10,20}$" },
+        "maintenanceMode": { "type": "boolean" },
+        "grievanceOfficerEmail": { "type": "string", "maxLength": 254 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["siteName", "tagline", "seoTitle", "seoDescription", "adsEnabled", "maintenanceMode", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Administrator role registry."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Publicly minimal user profiles."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII and security preferences."
+    },
+    "/users/{userId}/watchlist/{itemId}": {
+      "schema": { "$ref": "#/entities/WatchlistItem" },
+      "description": "User watchlist and favorites."
+    },
+    "/users/{userId}/watchHistory/{itemId}": {
+      "schema": { "$ref": "#/entities/WatchHistoryItem" },
+      "description": "User resume watching and playback history."
+    },
+    "/movies/{movieId}": {
+      "schema": { "$ref": "#/entities/Movie" },
+      "description": "Movie catalog documents."
+    },
+    "/series/{seriesId}": {
+      "schema": { "$ref": "#/entities/Series" },
+      "description": "Web series catalog documents."
+    },
+    "/series/{seriesId}/episodes/{episodeId}": {
+      "schema": { "$ref": "#/entities/Episode" },
+      "description": "Episodes belonging to a web series."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/TaxonomyItem" },
+      "description": "Content categories."
+    },
+    "/genres/{genreId}": {
+      "schema": { "$ref": "#/entities/TaxonomyItem" },
+      "description": "Content genres."
+    },
+    "/languages/{languageId}": {
+      "schema": { "$ref": "#/entities/TaxonomyItem" },
+      "description": "Content languages."
+    },
+    "/ads/{adId}": {
+      "schema": { "$ref": "#/entities/Advertisement" },
+      "description": "Multi-placement advertisements."
+    },
+    "/adEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/AdEvent" },
+      "description": "Ad impression and click events."
+    },
+    "/downloadLogs/{logId}": {
+      "schema": { "$ref": "#/entities/DownloadLog" },
+      "description": "Download analytics logs."
+    },
+    "/uploadJobs/{jobId}": {
+      "schema": { "$ref": "#/entities/UploadJob" },
+      "description": "Admin multipart upload tracking."
+    },
+    "/takedownRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/TakedownRequest" },
+      "description": "DMCA takedowns and legal inquiries."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Admin and security audit trail."
+    },
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Global site configuration."
+    }
+  }
+}

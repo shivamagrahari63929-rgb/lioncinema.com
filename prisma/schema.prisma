@@ -1,0 +1,369 @@
+// Reference PostgreSQL / Prisma Schema for LIONCINEMA external relational deployments.
+// In the live AI Studio runtime, LIONCINEMA runs on Firebase Firestore + Auth (`firebase-blueprint.json`).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  GUEST
+  USER
+  ADMIN
+}
+
+enum PublicationStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  UNPUBLISHED
+  ARCHIVED
+}
+
+enum LicenseStatus {
+  LICENSED
+  PUBLIC_DOMAIN
+  ORIGINAL
+  EXPIRED
+  DISPUTED
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  passwordHash  String?
+  displayName   String
+  role          UserRole       @default(USER)
+  totpEnabled   Boolean        @default(false)
+  totpSecret    String?
+  adminProfile  AdminProfile?
+  sessions      Session[]
+  watchHistory  WatchHistory[]
+  watchlist     Watchlist[]
+  downloadLogs  DownloadLog[]
+  uploadJobs    UploadJob[]
+  auditLogs     AuditLog[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  deletedAt     DateTime?
+
+  @@index([email])
+}
+
+model AdminProfile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  createdAt DateTime @default(now())
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  sortOrder Int      @default(0)
+  active    Boolean  @default(true)
+  movies    Movie[]
+  createdAt DateTime @default(now())
+}
+
+model Genre {
+  id        String       @id @default(cuid())
+  name      String       @unique
+  slug      String       @unique
+  movies    MovieGenre[]
+  createdAt DateTime     @default(now())
+}
+
+model Language {
+  id        String          @id @default(cuid())
+  name      String          @unique
+  slug      String          @unique
+  movies    MovieLanguage[]
+  createdAt DateTime        @default(now())
+}
+
+model Movie {
+  id                String             @id @default(cuid())
+  slug              String             @unique
+  title             String
+  shortDescription  String
+  fullDescription   String
+  posterUrl         String?
+  backdropUrl       String?
+  releaseYear       Int
+  durationMinutes   Int
+  director          String?
+  cast              String[]
+  trailerUrl        String?
+  imdbId            String?
+  verifiedRating    Float?
+  certification     String?
+  streamingAvailable Boolean           @default(true)
+  downloadAvailable Boolean            @default(false)
+  publicationStatus PublicationStatus  @default(DRAFT)
+  featured          Boolean            @default(false)
+  trending          Boolean            @default(false)
+  seoTitle          String?
+  seoDescription    String?
+  viewCount         Int                @default(0)
+  downloadCount     Int                @default(0)
+  categoryId        String
+  category          Category           @relation(fields: [categoryId], references: [id])
+  genres            MovieGenre[]
+  languages         MovieLanguage[]
+  files             MovieFile[]
+  renditions        VideoRendition[]
+  subtitles         Subtitle[]
+  license           CopyrightLicense?
+  downloadLogs      DownloadLog[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  deletedAt         DateTime?
+
+  @@index([slug])
+  @@index([publicationStatus, releaseYear])
+}
+
+model MovieGenre {
+  movieId String
+  genreId String
+  movie   Movie  @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  genre   Genre  @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@id([movieId, genreId])
+}
+
+model MovieLanguage {
+  movieId    String
+  languageId String
+  movie      Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  language   Language @relation(fields: [languageId], references: [id], onDelete: Cascade)
+
+  @@id([movieId, languageId])
+}
+
+model MovieFile {
+  id         String   @id @default(cuid())
+  movieId    String
+  movie      Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  storageKey String
+  mimeType   String
+  byteSize   BigInt
+  sha256     String?
+  createdAt  DateTime @default(now())
+}
+
+model VideoRendition {
+  id         String   @id @default(cuid())
+  movieId    String
+  movie      Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  quality    String
+  storageKey String
+  byteSize   BigInt
+  hlsUrl     String?
+  createdAt  DateTime @default(now())
+}
+
+model Subtitle {
+  id        String   @id @default(cuid())
+  movieId   String?
+  episodeId String?
+  movie     Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  episode   Episode? @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  language  String
+  label     String
+  url       String
+  createdAt DateTime @default(now())
+}
+
+model Series {
+  id                String            @id @default(cuid())
+  slug              String            @unique
+  title             String
+  description       String
+  posterUrl         String?
+  backdropUrl       String?
+  releaseYear       Int
+  publicationStatus PublicationStatus @default(DRAFT)
+  seasons           Season[]
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+}
+
+model Season {
+  id           String    @id @default(cuid())
+  seriesId     String
+  series       Series    @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  seasonNumber Int
+  episodes     Episode[]
+
+  @@unique([seriesId, seasonNumber])
+}
+
+model Episode {
+  id                String            @id @default(cuid())
+  seasonId          String
+  season            Season            @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  episodeNumber     Int
+  title             String
+  description       String?
+  durationMinutes   Int
+  videoSourceKey    String?
+  hlsStreamUrl      String?
+  publicationStatus PublicationStatus @default(DRAFT)
+  subtitles         Subtitle[]
+  createdAt         DateTime          @default(now())
+}
+
+model WatchHistory {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mediaId         String
+  mediaType       String
+  progressSeconds Int      @default(0)
+  durationSeconds Int      @default(0)
+  completed       Boolean  @default(false)
+  updatedAt       DateTime @updatedAt
+
+  @@unique([userId, mediaId])
+}
+
+model Watchlist {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mediaId    String
+  mediaType  String
+  isFavorite Boolean  @default(false)
+  addedAt    DateTime @default(now())
+
+  @@unique([userId, mediaId])
+}
+
+model AdCampaign {
+  id             String          @id @default(cuid())
+  name           String
+  advertiserName String
+  ads            Advertisement[]
+  createdAt      DateTime        @default(now())
+}
+
+model Advertisement {
+  id             String         @id @default(cuid())
+  campaignId     String?
+  campaign       AdCampaign?    @relation(fields: [campaignId], references: [id])
+  title          String
+  placement      String
+  format         String
+  destinationUrl String?
+  imageUrl       String?
+  htmlContent    String?
+  active         Boolean        @default(true)
+  impressions    AdImpression[]
+  clicks         AdClick[]
+  createdAt      DateTime       @default(now())
+}
+
+model AdImpression {
+  id         String        @id @default(cuid())
+  adId       String
+  ad         Advertisement @relation(fields: [adId], references: [id], onDelete: Cascade)
+  deviceType String
+  createdAt  DateTime      @default(now())
+}
+
+model AdClick {
+  id         String        @id @default(cuid())
+  adId       String
+  ad         Advertisement @relation(fields: [adId], references: [id], onDelete: Cascade)
+  deviceType String
+  createdAt  DateTime      @default(now())
+}
+
+model CopyrightLicense {
+  id             String        @id @default(cuid())
+  movieId        String        @unique
+  movie          Movie         @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  owner          String
+  status         LicenseStatus
+  startDate      DateTime?
+  expirationDate DateTime?
+}
+
+model TakedownRequest {
+  id            String   @id @default(cuid())
+  requestType   String
+  claimantName  String
+  claimantEmail String
+  targetMediaId String?
+  details       String
+  status        String   @default("pending")
+  createdAt     DateTime @default(now())
+}
+
+model DownloadLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  movieId   String
+  movie     Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  quality   String
+  createdAt DateTime @default(now())
+}
+
+model UploadJob {
+  id              String   @id @default(cuid())
+  adminId         String
+  admin           User     @relation(fields: [adminId], references: [id])
+  fileName        String
+  fileSize        BigInt
+  storageKey      String
+  status          String
+  progressPercent Float    @default(0)
+  createdAt       DateTime @default(now())
+}
+
+model ProcessingJob {
+  id        String   @id @default(cuid())
+  mediaId   String
+  status    String
+  createdAt DateTime @default(now())
+}
+
+model SiteSettings {
+  id          String   @id @default("global")
+  siteName    String
+  tagline     String
+  seoTitle    String
+  adsEnabled  Boolean  @default(true)
+  maintenance Boolean  @default(false)
+  updatedAt   DateTime @updatedAt
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  actorId      String
+  actor        User     @relation(fields: [actorId], references: [id])
+  action       String
+  resourceType String
+  resourceId   String?
+  createdAt    DateTime @default(now())
+}

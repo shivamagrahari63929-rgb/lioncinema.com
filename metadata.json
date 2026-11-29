@@ -1,0 +1,6 @@
+{
+  "name": "LIONCINEMA",
+  "description": "LIONCINEMA — Your Entertainment. Your Experience. Stream and download authorized feature films, web series, and documentaries.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
